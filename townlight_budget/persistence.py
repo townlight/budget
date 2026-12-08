@@ -8,7 +8,7 @@ import sqlalchemy as sa
 from sqlalchemy import Engine, create_engine
 
 from townlight_budget.hearing_packet import build_hearing_packet_checklist
-from townlight_budget.line_item_analysis import LineItemVariance
+from townlight_budget.line_item_analysis import LineItemVariance, cents_from_amount
 from townlight_budget.narrative import draft_budget_narrative
 
 
@@ -46,7 +46,7 @@ class StoredBudgetNarrative:
     narrative_id: str
     department: str
     priorities: tuple[str, ...]
-    line_items: tuple[dict[str, float | str], ...]
+    line_items: tuple[dict[str, object], ...]
     sections: tuple[str, ...]
     variances: tuple[LineItemVariance, ...]
     requires_finance_review: bool
@@ -81,7 +81,7 @@ class BudgetWorkpaperRepository:
         *,
         department: str,
         priorities: list[str],
-        line_items: list[dict[str, float | str]],
+        line_items: list[dict[str, object]],
     ) -> StoredBudgetNarrative:
         draft = draft_budget_narrative(department, priorities, line_items)
         stored = StoredBudgetNarrative(
@@ -102,7 +102,7 @@ class BudgetWorkpaperRepository:
                     priorities=list(stored.priorities),
                     line_items=list(stored.line_items),
                     sections=list(stored.sections),
-                    variances=[variance.__dict__ for variance in stored.variances],
+                    variances=[variance.to_output() for variance in stored.variances],
                     requires_finance_review=stored.requires_finance_review,
                     created_at=stored.created_at,
                 )
@@ -163,9 +163,21 @@ def _row_to_narrative(row: object) -> StoredBudgetNarrative:
         priorities=tuple(data["priorities"]),
         line_items=tuple(dict(item) for item in data["line_items"]),
         sections=tuple(data["sections"]),
-        variances=tuple(LineItemVariance(**variance) for variance in data["variances"]),
+        variances=tuple(_variance_from_row(variance) for variance in data["variances"]),
         requires_finance_review=data["requires_finance_review"],
         created_at=data["created_at"],
+    )
+
+
+def _variance_from_row(data: dict[str, object]) -> LineItemVariance:
+    """Rebuild a variance from stored JSON, parsing money without float math."""
+    return LineItemVariance(
+        account=str(data["account"]),
+        current_cents=cents_from_amount(data["current_amount"], field="current_amount"),
+        prior_cents=cents_from_amount(data["prior_amount"], field="prior_amount"),
+        variance_cents=cents_from_amount(data["variance"], field="variance"),
+        percent_change=float(data["percent_change"]),
+        review_note=str(data["review_note"]),
     )
 
 

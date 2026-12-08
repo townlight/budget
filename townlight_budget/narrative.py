@@ -15,7 +15,7 @@ class BudgetNarrativeDraft:
 def draft_budget_narrative(
     department: str,
     priorities: list[str],
-    line_items: list[dict[str, float | str]],
+    line_items: list[dict[str, object]],
 ) -> BudgetNarrativeDraft:
     variances = tuple(analyze_line_items(line_items))
     priority_lines = tuple(f"Priority: {p.strip()}" for p in priorities if p.strip()) or (
