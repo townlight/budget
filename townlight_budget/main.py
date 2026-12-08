@@ -39,13 +39,13 @@ def favicon() -> Response:
 
 
 class LineItemsRequest(BaseModel):
-    items: list[dict[str, float | str]]
+    items: list[dict[str, object]]
 
 
 class NarrativeRequest(BaseModel):
     department: str
     priorities: list[str]
-    line_items: list[dict[str, float | str]]
+    line_items: list[dict[str, object]]
 
 
 class MemoRequest(BaseModel):
@@ -105,7 +105,7 @@ def public_civicbudget_page() -> str:
 
 @app.post("/api/v1/civicbudget/line-items")
 def line_items(request: LineItemsRequest) -> dict[str, object]:
-    return {"variances": [v.__dict__ for v in analyze_line_items(request.items)]}
+    return {"variances": [v.to_output() for v in analyze_line_items(request.items)]}
 
 
 def _require_workpaper_reader(
@@ -138,7 +138,7 @@ def narrative(request: NarrativeRequest) -> dict[str, object]:
     return {
         **draft.__dict__,
         "narrative_id": None,
-        "variances": [v.__dict__ for v in draft.variances],
+        "variances": [v.to_output() for v in draft.variances],
     }
 
 
@@ -259,7 +259,7 @@ def _stored_narrative_response(stored: StoredBudgetNarrative) -> dict[str, objec
         "priorities": list(stored.priorities),
         "line_items": list(stored.line_items),
         "sections": list(stored.sections),
-        "variances": [variance.__dict__ for variance in stored.variances],
+        "variances": [variance.to_output() for variance in stored.variances],
         "requires_finance_review": stored.requires_finance_review,
         "created_at": stored.created_at.isoformat(),
     }

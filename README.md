@@ -8,7 +8,7 @@ Townlight Windows 1.11.0.1 is a signed Suite package; Data, Budget, and Grants w
 
 Townlight Budget Windows package, package `townlight-budget` `0.2.0`. Packaged with Windows beta 1.11.0.1; not a standalone software release. See the [GitHub release](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1).
 
-Depends on exact `townlight-core==1.3.0.dev2`.
+Depends on exact `townlight-core==1.3.0.dev3`.
 
 ## Scope
 

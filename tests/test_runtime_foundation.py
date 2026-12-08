@@ -37,7 +37,7 @@ def test_public_ui_contains_version_boundaries_and_dependency():
     assert "Townlight Budget v0.2.0" in text
     assert "accounting, payroll" in text
     assert "Windows source candidate" in text
-    assert "townlight-core==1.3.0.dev2" in text
+    assert "townlight-core==1.3.0.dev3" in text
     assert "Shipping v0.1.2" not in text
 
 
@@ -94,7 +94,7 @@ def test_pyproject_uses_published_civiccore_release_wheel() -> None:
     dependencies = pyproject["project"]["dependencies"]
     assert any(
         dependency
-        == "townlight-core==1.3.0.dev2"
+        == "townlight-core==1.3.0.dev3"
         for dependency in dependencies
     )
     assert pyproject["project"]["name"] == "townlight-budget"
@@ -115,7 +115,7 @@ def test_current_docs_are_version_and_dependency_current() -> None:
         for path in ["README.md", "README.txt", "USER-MANUAL.md", "USER-MANUAL.txt"]
     )
 
-    assert "townlight-core==1.3.0.dev2" in current_docs
+    assert "townlight-core==1.3.0.dev3" in current_docs
     assert "civiccore==0.3.0" not in current_docs
     assert "v0.1.1" not in current_docs
 
