@@ -10,7 +10,7 @@ This module is released as part of the Townlight Windows suite. For the current 
 
 Townlight Budget Windows package, package `townlight-budget` `0.2.0`. Packaged with Windows beta 1.12.0.1; not a standalone software release. See the [GitHub release](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.12.0.1).
 
-Depends on exact `townlight-core==1.3.0.dev3`.
+Depends on exact `townlight-core==1.3.0.dev4`.
 
 ## Scope
 
