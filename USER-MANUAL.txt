@@ -1,12 +1,12 @@
-Windows 1.11.0.1 current release
+Windows 1.13.0.1 current release
 
-Townlight for Windows 1.11.0.1 is the current signed public beta. See the release notes and acceptance record.
+Townlight for Windows 1.13.0.1 is the current signed public beta. See the release notes and acceptance record.
 
-Townlight Windows 1.11.0.1 is a signed Suite package; Data, Budget, and Grants were first bundled in Windows 1.9.3.1 and remain in the current signed 1.11.0.1 Windows beta.
+Townlight Windows 1.13.0.1 is a signed Suite package; Data, Budget, and Grants were first bundled in Windows 1.9.3.1 and remain in the current signed 1.13.0.1 Windows beta.
 
 Townlight Budget 0.2.0 User Manual
 
-Townlight Windows 1.11.0.1 is a signed Suite package; Data, Budget, and Grants were first bundled in Windows 1.9.3.1 and remain in the current signed 1.11.0.1 Windows beta.
+Townlight Windows 1.13.0.1 is a signed Suite package; Data, Budget, and Grants were first bundled in Windows 1.9.3.1 and remain in the current signed 1.13.0.1 Windows beta.
 
 Roles
 
@@ -51,7 +51,7 @@ Runtime
 
 Dependency
 
-The packaged Windows beta 1.11.0.1 uses townlight-core==1.3.0.dev2. The standalone API serves workpapers. The Windows suite runtime supplies the adoption workflow.
+The packaged Windows beta 1.13.0.1 uses townlight-core==1.3.0.dev4. The standalone API serves workpapers. The Windows suite runtime supplies the adoption workflow.
 
 Verification
 
@@ -79,4 +79,4 @@ Supporting Architecture
 
 [Townlight Budget architecture]
 
-The architecture is intentionally local and conservative in v0.1.2. Staff provide budget facts from official systems. Townlight Budget creates reviewable drafts, checklists, and optional local workpaper records. Finance staff approve outputs. Future releases can add read-only ERP imports, Townlight Meetings packet handoffs, and Townlight Data transparency publishing without changing the boundary that official decisions remain with municipal staff.
+The architecture is intentionally local and conservative in v0.2.0. Staff provide budget facts from official systems. Townlight Budget creates reviewable drafts, checklists, and optional local workpaper records. Finance staff approve outputs. Future releases can add read-only ERP imports, Townlight Meetings packet handoffs, and Townlight Data transparency publishing without changing the boundary that official decisions remain with municipal staff.

@@ -2,11 +2,11 @@
 
 # Townlight Budget Architecture
 
-Townlight Budget v0.1.0 is a local module foundation. It takes staff-provided budget facts, produces reviewable drafting artifacts, and keeps official budget decisions outside the module.
+Townlight Budget v0.2.0 is a local module foundation. It takes staff-provided budget facts, produces reviewable drafting artifacts, and keeps official budget decisions outside the module.
 
 ![Townlight Budget architecture](architecture-civicbudget.svg)
 
-## Current v0.1.0 Components
+## Current v0.2.0 Components
 
 - FastAPI runtime for health, public module page, and deterministic JSON endpoints.
 - Line-item variance analysis helpers.
@@ -17,7 +17,7 @@ Townlight Budget v0.1.0 is a local module foundation. It takes staff-provided bu
 
 ## External Systems
 
-ERP, budgeting, accounting, payroll, fund accounting, and official approval systems remain authoritative. Townlight Budget v0.1.0 does not connect to them directly.
+ERP, budgeting, accounting, payroll, fund accounting, and official approval systems remain authoritative. Townlight Budget v0.2.0 does not connect to them directly.
 
 ## Future Integration Points
 

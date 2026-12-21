@@ -1,14 +1,14 @@
-## Windows 1.12.0.1 current release
+## Windows 1.13.0.1 current release
 
-Townlight for Windows 1.12.0.1 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.12.0.1) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.12.0.1/ACCEPTANCE-Windows-1.12.0.1.md).
+Townlight for Windows 1.13.0.1 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.1/ACCEPTANCE-Windows-1.13.0.1.md).
 
-Townlight Windows 1.12.0.1 is a signed Suite package; Data, Budget, and Grants were first bundled in Windows 1.9.3.1 and remain in the current signed 1.12.0.1 Windows beta.
+Townlight Windows 1.13.0.1 is a signed Suite package; Data, Budget, and Grants were first bundled in Windows 1.9.3.1 and remain in the current signed 1.13.0.1 Windows beta.
 
-This module is released as part of the Townlight Windows suite. For the current release, see [Townlight Windows 1.12.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.12.0.1).
+This module is released as part of the Townlight Windows suite. For the current release, see [Townlight Windows 1.13.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1).
 
 # Townlight Budget 0.2.0 User Manual
 
-Townlight Windows 1.12.0.1 is a signed Suite package; Data, Budget, and Grants were first bundled in Windows 1.9.3.1 and remain in the current signed 1.12.0.1 Windows beta.
+Townlight Windows 1.13.0.1 is a signed Suite package; Data, Budget, and Grants were first bundled in Windows 1.9.3.1 and remain in the current signed 1.13.0.1 Windows beta.
 
 ## Roles
 
@@ -55,7 +55,7 @@ python -m uvicorn townlight_budget.main:app --host 127.0.0.1 --port 8139
 
 ### Dependency
 
-The packaged Windows beta 1.12.0.1 uses `townlight-core==1.3.0.dev3`. The standalone API serves workpapers. The Windows suite runtime supplies the adoption workflow.
+The packaged Windows beta 1.13.0.1 uses `townlight-core==1.3.0.dev4`. The standalone API serves workpapers. The Windows suite runtime supplies the adoption workflow.
 
 ### Verification
 
