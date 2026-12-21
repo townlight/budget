@@ -30,6 +30,13 @@ Accounting, payroll, and ERP remain external.
 
 Standalone namespace `townlight_budget.main:app` for the workpaper API only. Existing endpoint paths are preserved.
 
+## Developer setup (not needed for the Windows installer)
+
+```bash
+python -m pip install -e ".[dev]"
+python -m uvicorn townlight_budget.main:app --host 127.0.0.1 --port 8139
+```
+
 ## Documentation
 
 - [User manual](USER-MANUAL.md)
