@@ -18,8 +18,8 @@ Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh
 
 Uses existing roles and records:
 
-- Windows full profile
-- CSV draft and original staff working notes
+- Profile labeled Townlight Inspections candidate (it installs all 22 modules)
+- CSV draft and original workpaper (a staff working document that is never published)
 - City-staff/admin review
 - Saved public Meetings packet and clerk/admin adoption record
 - Local-admin queue approval and resident export via Data to configured Portal
@@ -28,7 +28,7 @@ Accounting, payroll, and ERP remain external.
 
 ## Staff Notes API
 
-Standalone namespace `townlight_budget.main:app` for the staff notes API only. Existing endpoint paths are preserved.
+Standalone namespace `townlight_budget.main:app` for the workpaper API only. Existing endpoint paths are preserved.
 
 ## Documentation
 
