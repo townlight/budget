@@ -1,3 +1,9 @@
+Townlight Budget
+
+Townlight Budget Windows package, package townlight-budget 0.2.0. Packaged with Windows beta 1.13.0.1; not a standalone software release. See the GitHub release.
+
+Depends on exact townlight-core==1.3.0.dev4.
+
 Windows 1.13.0.1 current release
 
 Townlight for Windows 1.13.0.1 is the current signed public beta. See the release notes and acceptance record.
@@ -6,27 +12,21 @@ Townlight Windows 1.13.0.1 is a signed Suite package; Data, Budget, and Grants w
 
 Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1 and 1.12.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
 
-Townlight Budget
-
-Townlight Budget Windows package, package townlight-budget 0.2.0. Packaged with Windows beta 1.13.0.1; not a standalone software release. See the GitHub release.
-
-Depends on exact townlight-core==1.3.0.dev4.
-
 Scope
 
 Uses existing roles and records:
 
 - Windows full profile
-- CSV draft and original workpapers
+- CSV draft and original staff working notes
 - City-staff/admin review
 - Saved public Meetings packet and clerk/admin adoption record
 - Local-admin queue approval and resident export via Data to configured Portal
 
 Accounting, payroll, and ERP remain external.
 
-Workpaper API
+Staff Notes API
 
-Standalone namespace townlight_budget.main:app for workpaper API only. Existing endpoint paths are preserved.
+Standalone namespace townlight_budget.main:app for the staff notes API only. Existing endpoint paths are preserved.
 
 Documentation
 
