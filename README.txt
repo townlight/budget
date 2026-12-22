@@ -1,16 +1,16 @@
 Townlight Budget
 
-Townlight Budget Windows package, package townlight-budget 0.2.0. Packaged with Windows beta 1.13.0.1; not a standalone software release. See the GitHub release.
+Townlight Budget Windows package, package townlight-budget 0.2.0. Packaged with Windows beta 1.13.0.2; not a standalone software release. See the GitHub release.
 
 Depends on exact townlight-core==1.3.0.dev4.
 
-Windows 1.13.0.1 current release
+Windows 1.13.0.2 current release
 
-Townlight for Windows 1.13.0.1 is the current signed public beta. See the release notes and acceptance record.
+Townlight for Windows 1.13.0.2 is the current signed public beta. See the release notes and acceptance record.
 
-Townlight Windows 1.13.0.1 is a signed Suite package; Data, Budget, and Grants were first bundled in Windows 1.9.3.1 and remain in the current signed 1.13.0.1 Windows beta.
+Townlight Windows 1.13.0.2 is a signed Suite package; Data, Budget, and Grants were first bundled in Windows 1.9.3.1 and remain in the current signed 1.13.0.2 Windows beta.
 
-Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1 and 1.12.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
+Townlight for Windows 1.13.0.2 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1, 1.12.0.1 and 1.13.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
 
 Scope
 
