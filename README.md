@@ -1,5 +1,7 @@
 # Townlight Budget
 
+Townlight Budget, packaged with the Townlight Windows beta, helps city staff review budgets, prepare hearing packets and record the adopted budget. [A Fork Commons project](https://forkcommons.org/townlight.html#shipping-now).
+
 Townlight Budget Windows package, package `townlight-budget` `0.2.0`. Packaged with Windows beta 1.13.0.3; not a standalone software release. See the [GitHub release](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3).
 
 Depends on exact `townlight-core==1.3.0.dev4`.
