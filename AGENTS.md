@@ -4,6 +4,8 @@
 
 Describe the standalone workpapers and Windows suite workflow accurately. The suite records staff review and council adoption against an exact saved revision. Accounting, payroll, and ERP remain external. Run `bash scripts/verify-release.sh` before push.
 
+Agent-Ready Standard v1.0 surfaces live in `townlight_budget/agent_ready.py` with tests in `tests/test_agent_ready.py`, manifest `install-manifest.json`, and docs `docs/AGENT-API.md` / `docs/llms.txt`; run `bash scripts/verify-release.sh` and `python -m pytest tests/test_agent_ready.py -q` before push.
+
 ## CHECK TESTS TWICE RULE (Scott, Dec 10 2026) - every project, every agent, every time
 
 Check every test twice before you run it, dispatch it, or build on it. Every time. No exceptions.
