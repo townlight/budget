@@ -12,10 +12,11 @@ License note: versions already released keep the license they shipped with (AGPL
 ### Changed
 
 - Agent Access operator routes (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `/api/v1/agent/audit`) require the `budget_admin` bearer role in `CIVICBUDGET_AUTH_TOKEN_ROLES`; `workpaper_reader`-only tokens receive `403`.
-- Aligned the pinned shared dependency to `townlight-core==1.3.0.dev5` (commit `4a4d64cf742eeeadfef06dc05e68e6758cc40278`) and updated README, user manual, landing page, and CI verification surfaces accordingly.
+- Aligned the pinned shared dependency to `townlight-core==1.3.0.dev6` (commit `90b54c3c56205173c70246b195e1f9bd1f5bd2a1`) and updated README, user manual, landing page, and CI verification surfaces accordingly.
 - Replaced the unresolved `civiccore==0.4.0` package dependency with the published CivicCore v0.4.0 release wheel so fresh installs do not rely on a hidden CI preinstall step.
 - Updated release verification to prefer `python3` before `python` and removed the WindowsApps fallback from the WSL/Ubuntu release path.
 - Corrected stale user-manual references from v0.1.1 / CivicCore v0.3.0 to v0.1.2 / CivicCore v0.4.0.
+- Pre-existing debt closure: persisted workpaper POST routes (`POST /api/v1/civicbudget/narrative`, `POST /api/v1/civicbudget/hearing-packet`) now require a `budget_admin` bearer token mapped in `CIVICBUDGET_AUTH_TOKEN_ROLES` when `CIVICBUDGET_WORKPAPER_DB_URL` is configured; invalid money inputs on `POST /api/v1/civicbudget/line-items` return `422` with an actionable fix; pinned GitHub Actions to commit SHAs and added `%0A`/root-path regression coverage.
 
 ## [0.1.2] - 2026-04-29
 

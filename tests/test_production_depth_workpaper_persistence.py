@@ -61,6 +61,7 @@ def test_workpaper_persistence_api_round_trip(monkeypatch, tmp_path: Path) -> No
 
     created_narrative = client.post(
         "/api/v1/civicbudget/narrative",
+        headers=_auth_headers("admin-token"),
         json={"department": "Parks", "priorities": ["Fields"], "line_items": _sample_items()},
     )
     narrative_id = created_narrative.json()["narrative_id"]
@@ -70,6 +71,7 @@ def test_workpaper_persistence_api_round_trip(monkeypatch, tmp_path: Path) -> No
     )
     created_packet = client.post(
         "/api/v1/civicbudget/hearing-packet",
+        headers=_auth_headers("admin-token"),
         json={"hearing_name": "FY27 budget hearing", "required_items": ["Memo"]},
     )
     packet_id = created_packet.json()["packet_id"]
@@ -109,11 +111,15 @@ def test_get_narrative_without_auth_config_returns_actionable_503(monkeypatch) -
 def test_get_narrative_requires_bearer_token(monkeypatch, tmp_path: Path) -> None:
     db_path = tmp_path / "civicbudget-auth.db"
     monkeypatch.setenv("CIVICBUDGET_WORKPAPER_DB_URL", f"sqlite+pysqlite:///{db_path.as_posix()}")
-    monkeypatch.setenv("CIVICBUDGET_AUTH_TOKEN_ROLES", '{"reader-token": ["workpaper_reader"]}')
+    monkeypatch.setenv(
+        "CIVICBUDGET_AUTH_TOKEN_ROLES",
+        '{"reader-token": ["workpaper_reader"], "admin-token": ["budget_admin"]}',
+    )
     _dispose_workpaper_repository()
 
     created_narrative = client.post(
         "/api/v1/civicbudget/narrative",
+        headers=_auth_headers("admin-token"),
         json={"department": "Parks", "priorities": ["Fields"], "line_items": _sample_items()},
     )
     narrative_id = created_narrative.json()["narrative_id"]

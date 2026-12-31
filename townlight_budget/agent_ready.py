@@ -230,7 +230,7 @@ def _make_llms_wrapper(original: Any) -> Any:
         text = text.replace(
             "- Policy changes and token administration require an authenticated human operator session and are blocked for agent Bearer tokens.",
             "- Policy changes and token administration require an authenticated human operator session and are blocked for agent Bearer tokens.\n"
-            "- Persisted budget narrative and hearing packet workpaper routes (`POST /api/v1/civicbudget/narrative`, `GET /api/v1/civicbudget/narrative/{narrative_id}`, `POST /api/v1/civicbudget/hearing-packet`, `GET /api/v1/civicbudget/hearing-packet/{packet_id}`): agent tokens are blocked on all four. The two workpaper POST routes do not check for a login; the GET retrieval routes require a bearer token mapped in `CIVICBUDGET_AUTH_TOKEN_ROLES`.\n"
+            "- Persisted budget narrative and hearing packet workpaper routes (`POST /api/v1/civicbudget/narrative`, `GET /api/v1/civicbudget/narrative/{narrative_id}`, `POST /api/v1/civicbudget/hearing-packet`, `GET /api/v1/civicbudget/hearing-packet/{packet_id}`): agent tokens are blocked on all four. When `CIVICBUDGET_WORKPAPER_DB_URL` is configured, all four routes require a bearer token mapped in `CIVICBUDGET_AUTH_TOKEN_ROLES` (POST writes require `budget_admin`; GET retrieval accepts `workpaper_reader` or `budget_admin`); the POST routes are stateless and need no token when persistence is not configured.\n"
             "- API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens.",
         )
         for route in _PUBLIC_POST_ROUTES:
