@@ -113,7 +113,7 @@
     <div class="landing-wrap">
       <div class="eyebrow">ForkCommons Agent-Ready Standard v1.0</div>
       <h2 id="agent-ready">Agent-Ready discovery and operator controls</h2>
-      <p class="section-intro">Townlight Budget publishes public discovery endpoints (<code>/robots.txt</code>, <code>/llms.txt</code>, <code>/api/v1/public/openapi.json</code>) and operator-managed public-agent policy, shared rate limits, scoped delegated tokens, and the <code>POST /api/v1/agent/mcp</code> endpoint on unreleased <code>main</code>. These Agent Access controls are part of the unreleased standalone service API on <code>main</code>, not the Windows app.</p>
+      <p class="section-intro">Townlight Budget publishes public discovery endpoints (<code>/robots.txt</code>, <code>/llms.txt</code>, <code>/api/v1/public/openapi.json</code>) and operator-managed public-agent policy, shared rate limits, scoped delegated tokens, and the <code>POST /api/v1/agent/mcp</code> endpoint on unreleased <code>main</code>. These Agent Access controls are part of the unreleased standalone service API on <code>main</code>, not the Windows app. Operator controls require a <code>budget_admin</code> bearer token mapped in <code>CIVICBUDGET_AUTH_TOKEN_ROLES</code>; delegated agent tokens are blocked on the persisted workpaper routes, Agent Access controls, and API docs.</p>
       <ul class="landing-link-list"><li><a href="https://github.com/townlight/budget/blob/main/docs/AGENT-API.md">Agent API and discovery guide</a></li><li><a href="https://github.com/townlight/budget/blob/main/install-manifest.json">Install manifest</a></li><li><a href="https://github.com/townlight/budget/blob/main/docs/llms.txt">llms.txt</a></li></ul>
     </div>
   </section>

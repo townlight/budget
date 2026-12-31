@@ -5,7 +5,7 @@ Townlight Budget implements the [ForkCommons Agent-Ready Standard v1.0](https://
 - **Tagged Windows release `townlight-windows-v1.13.0.3` (`1.13.0.3`):** Level 1. `install-manifest.json` describes the signed `Townlight-Windows-x64-1.13.0.3.msi`, its `SHA256SUMS-Windows-1.13.0.3.txt`, silent installation, headless bootstrap, and the `/health` probe. The Windows 1.13.0.3 MSI ships Townlight Budget 0.2.0 with Townlight Core 1.3.0.dev4.
 - **Unreleased `main` (Townlight Budget 0.2.0 + Townlight Core 1.3.0.dev5):** Level 3. Adds runtime discovery endpoints (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and rate limits, scoped delegated Bearer tokens, the `POST /api/v1/agent/mcp` JSON-RPC endpoint, and the persisted agent audit log.
 
-> **Operator control surface status on unreleased `main`:** The Level 3 operator controls are exposed as authenticated operator API routes (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`) secured by the existing workpaper-reader Bearer token contract (`Authorization: Bearer <token>` with a `workpaper_reader` or `budget_admin` role mapped in `CIVICBUDGET_AUTH_TOKEN_ROLES`; missing/invalid token returns `401`, insufficient role returns `403`, unconfigured auth returns `503`). A dedicated Agent Access UI panel or CLI command is pending; the API routes are the complete control surface today.
+> **Operator control surface status on unreleased `main`:** The Level 3 operator controls are exposed as authenticated operator API routes (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`) secured by the existing bearer token contract (`Authorization: Bearer <token>` with the `budget_admin` role mapped in `CIVICBUDGET_AUTH_TOKEN_ROLES`; missing/invalid token returns `401`, insufficient role (including `workpaper_reader`-only tokens) returns `403`, unconfigured auth returns `503`). A dedicated Agent Access UI panel or CLI command is pending; the API routes are the complete control surface today.
 
 ## Default Operator Policy
 
@@ -42,7 +42,7 @@ The sidecar path resolves in this order: `CIVICBUDGET_AGENT_ACCESS_PATH`, `TOWNL
 
 The public OpenAPI schema at `/api/v1/public/openapi.json` contains only the GET public routes (`/health`, `/`, `/civicbudget`); the POST-only public helper routes are documented here and in `/llms.txt` instead.
 
-The persisted workpaper routes (`POST /api/v1/civicbudget/narrative`, `GET /api/v1/civicbudget/narrative/{narrative_id}`, `POST /api/v1/civicbudget/hearing-packet`, `GET /api/v1/civicbudget/hearing-packet/{packet_id}`) are excluded from the public OpenAPI schema, the public routes list in `/llms.txt`, `/robots.txt` allow rules, the public-agent OFF switch, and the public rate limit. `POST /api/v1/civicbudget/narrative` and `POST /api/v1/civicbudget/hearing-packet` persist a workpaper when `CIVICBUDGET_WORKPAPER_DB_URL` is configured (stateless otherwise); the `GET` retrieval routes require a bearer token mapped in `CIVICBUDGET_AUTH_TOKEN_ROLES`. All four are blocked for delegated agent Bearer tokens by the human-only gate.
+The persisted workpaper routes (`POST /api/v1/civicbudget/narrative`, `GET /api/v1/civicbudget/narrative/{narrative_id}`, `POST /api/v1/civicbudget/hearing-packet`, `GET /api/v1/civicbudget/hearing-packet/{packet_id}`) are excluded from the public OpenAPI schema, the public routes list in `/llms.txt`, `/robots.txt` allow rules, the public-agent OFF switch, and the public rate limit. `POST /api/v1/civicbudget/narrative` and `POST /api/v1/civicbudget/hearing-packet` persist a workpaper when `CIVICBUDGET_WORKPAPER_DB_URL` is configured (stateless otherwise); the `GET` retrieval routes require a bearer token mapped in `CIVICBUDGET_AUTH_TOKEN_ROLES`. Agent tokens are blocked on all four. The two workpaper POST routes do not check for a login.
 
 All public routes and discovery share one per-client sliding-window rate limit (`CIVICBUDGET_AGENT_RATE_LIMIT_PER_MINUTE`, default `60` per minute) across `/llms.txt`, `/api/v1/public/openapi.json`, `/`, `/civicbudget`, and the public budget helper POST routes. Exceeding it returns HTTP `429 Too Many Requests` with a `Retry-After` header and `{"error":{"code":"public_rate_limited",...}}`. `/health` and `/robots.txt` are exempt from the public rate limit.
 
@@ -66,9 +66,9 @@ Every authenticated MCP call is recorded in the bounded persisted audit log (`GE
 
 The following routes are blocked for delegated `tl_agent_...` Bearer tokens with `403` (`This operation requires a human operator session.`), even when delegated access is enabled:
 
-- Persisted budget narrative and hearing packet workpaper routes (`POST /api/v1/civicbudget/narrative`, `GET /api/v1/civicbudget/narrative/{narrative_id}`, `POST /api/v1/civicbudget/hearing-packet`, `GET /api/v1/civicbudget/hearing-packet/{packet_id}`)
-- Agent Access policy, token, and audit administration (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `/api/v1/agent/audit`)
-- API docs (`/openapi.json`, `/docs`, `/redoc`); agent tokens blocked
+- Persisted budget narrative and hearing packet workpaper routes (`POST /api/v1/civicbudget/narrative`, `GET /api/v1/civicbudget/narrative/{narrative_id}`, `POST /api/v1/civicbudget/hearing-packet`, `GET /api/v1/civicbudget/hearing-packet/{packet_id}`): agent tokens are blocked on all four. The two workpaper POST routes do not check for a login; the GET retrieval routes require a bearer token mapped in `CIVICBUDGET_AUTH_TOKEN_ROLES`.
+- Agent Access policy, token, and audit administration (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `/api/v1/agent/audit`); requires a `budget_admin` bearer token
+- API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`); agent tokens blocked
 
 Discovery/health paths (`/health`, `/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), public routes (`/`, `/civicbudget`, and the public budget helper POST routes), and the MCP endpoint `/api/v1/agent/mcp` remain reachable with an agent Bearer token.
 
@@ -76,5 +76,5 @@ Discovery/health paths (`/health`, `/robots.txt`, `/llms.txt`, `/api/v1/public/o
 
 ```bash
 python <forkcommons-.github>/tools/forkcommons-agent-check/agent_check.py verify-manifest install-manifest.json
-python <forkcommons-.github>/tools/forkcommons-agent-check/agent_check.py verify-live http://127.0.0.1:8000 --require-level 2 --public-openapi-path /api/v1/public/openapi.json
+python <forkcommons-.github>/tools/forkcommons-agent-check/agent_check.py verify-live http://127.0.0.1:8139 --require-level 2 --public-openapi-path /api/v1/public/openapi.json
 ```

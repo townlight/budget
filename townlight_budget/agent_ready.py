@@ -160,18 +160,24 @@ def is_public_agent_read_path(path: str) -> bool:
 
 
 def require_agent_operator(request: Request) -> str:
-    """Operator dependency: authenticated human workpaper-reader bearer session."""
+    """Operator dependency: authenticated human budget-admin bearer session."""
     from fastapi.security import HTTPAuthorizationCredentials
 
-    from townlight_budget.main import _require_workpaper_reader
+    from townlight_core.auth import authorize_bearer_roles
 
     raw_header = request.headers.get("Authorization", "")
     scheme, _, token = raw_header.partition(" ")
     credentials = None
     if scheme.lower() == "bearer" and token.strip():
         credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token.strip())
-    principal = _require_workpaper_reader(credentials=credentials)
-    return principal.subject or principal.token_fingerprint or "budget-workpaper-reader"
+    principal = authorize_bearer_roles(
+        credentials,
+        service_name="Townlight Budget",
+        feature_name="Agent Access administration",
+        token_roles_env_var="CIVICBUDGET_AUTH_TOKEN_ROLES",
+        allowed_roles={"budget_admin"},
+    )
+    return principal.subject or principal.token_fingerprint or "budget-admin"
 
 
 def _budget_health() -> dict[str, Any]:
@@ -224,8 +230,8 @@ def _make_llms_wrapper(original: Any) -> Any:
         text = text.replace(
             "- Policy changes and token administration require an authenticated human operator session and are blocked for agent Bearer tokens.",
             "- Policy changes and token administration require an authenticated human operator session and are blocked for agent Bearer tokens.\n"
-            "- Persisted budget narrative and hearing packet workpaper routes (`POST /api/v1/civicbudget/narrative`, `GET /api/v1/civicbudget/narrative/{narrative_id}`, `POST /api/v1/civicbudget/hearing-packet`, `GET /api/v1/civicbudget/hearing-packet/{packet_id}`) are blocked for agent Bearer tokens.\n"
-            "- API docs (`/openapi.json`, `/docs`, `/redoc`) are blocked for agent Bearer tokens.",
+            "- Persisted budget narrative and hearing packet workpaper routes (`POST /api/v1/civicbudget/narrative`, `GET /api/v1/civicbudget/narrative/{narrative_id}`, `POST /api/v1/civicbudget/hearing-packet`, `GET /api/v1/civicbudget/hearing-packet/{packet_id}`): agent tokens are blocked on all four. The two workpaper POST routes do not check for a login; the GET retrieval routes require a bearer token mapped in `CIVICBUDGET_AUTH_TOKEN_ROLES`.\n"
+            "- API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens.",
         )
         for route in _PUBLIC_POST_ROUTES:
             text = text.replace(f"- `{route}`\n", f"- POST `{route}`\n")

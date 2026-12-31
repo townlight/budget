@@ -142,7 +142,9 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "## Operator Control Surface Status" in llms.text
     assert "Turning public agent access off also returns 403" in llms.text
     assert "Persisted budget narrative and hearing packet workpaper routes" in llms.text
-    assert "API docs (`/openapi.json`, `/docs`, `/redoc`) are blocked for agent Bearer tokens." in llms.text
+    assert "API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens." in llms.text
+    assert "agent tokens are blocked on all four" in llms.text
+    assert "The two workpaper POST routes do not check for a login" in llms.text
     assert "- `/api/v1/civicbudget/narrative`\n" not in llms.text
     assert "- `/api/v1/civicbudget/hearing-packet`\n" not in llms.text
 
@@ -200,7 +202,7 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "townlight-windows-v1.13.0.3" in windows["checksums_url"]
     assert "-PassThru" in windows["headless_bootstrap"]
     assert "exit $p.ExitCode" in windows["headless_bootstrap"]
-    assert "API docs (/openapi.json, /docs, /redoc); agent tokens blocked" in manifest[
+    assert "API docs (/openapi.json, /docs, /redoc, /favicon.ico, /docs/oauth2-redirect); agent tokens blocked" in manifest[
         "human_only_gates"
     ]
 
@@ -215,7 +217,7 @@ def test_public_agents_off_switch_and_workpaper_routes_still_work() -> None:
 
     policy = operator_client.put(
         "/api/v1/agent/policy",
-        headers=OPERATOR_HEADERS,
+        headers=ADMIN_HEADERS,
         json={"public_agents_enabled": False},
     )
     assert policy.status_code == 200, policy.text
@@ -253,7 +255,7 @@ def test_public_agents_off_switch_and_workpaper_routes_still_work() -> None:
     )
     assert packet.status_code == 200, packet.text
     retrieval = public_client.get(
-        "/api/v1/civicbudget/narrative/example", headers=OPERATOR_HEADERS
+        "/api/v1/civicbudget/narrative/example", headers=ADMIN_HEADERS
     )
     assert retrieval.status_code == 503
 
@@ -262,7 +264,7 @@ def test_public_rate_limit_and_health_exemption() -> None:
     operator_client = _operator_client()
     policy = operator_client.put(
         "/api/v1/agent/policy",
-        headers=OPERATOR_HEADERS,
+        headers=ADMIN_HEADERS,
         json={"rate_limit_per_minute": 1},
     )
     assert policy.status_code == 200
@@ -309,7 +311,7 @@ def test_delegated_mcp_lifecycle_audit_and_revocation() -> None:
     operator_client = _operator_client()
     minted = operator_client.post(
         "/api/v1/agent/tokens",
-        headers=OPERATOR_HEADERS,
+        headers=ADMIN_HEADERS,
         json={"name": "budget-test-agent", "scopes": ["read"]},
     )
     assert minted.status_code == 201, minted.text
@@ -328,7 +330,7 @@ def test_delegated_mcp_lifecycle_audit_and_revocation() -> None:
 
     enabled = operator_client.put(
         "/api/v1/agent/policy",
-        headers=OPERATOR_HEADERS,
+        headers=ADMIN_HEADERS,
         json={"delegated_agents_enabled": True},
     )
     assert enabled.status_code == 200
@@ -381,7 +383,7 @@ def test_delegated_mcp_lifecycle_audit_and_revocation() -> None:
         )
         assert ping.status_code == 200
 
-    audit = operator_client.get("/api/v1/agent/audit", headers=OPERATOR_HEADERS)
+    audit = operator_client.get("/api/v1/agent/audit", headers=ADMIN_HEADERS)
     assert audit.status_code == 200
     audit_payload = audit.json()
     assert audit_payload["ping_count"] >= 5
@@ -392,13 +394,13 @@ def test_delegated_mcp_lifecycle_audit_and_revocation() -> None:
             entry
         )
 
-    tokens = operator_client.get("/api/v1/agent/tokens", headers=OPERATOR_HEADERS)
+    tokens = operator_client.get("/api/v1/agent/tokens", headers=ADMIN_HEADERS)
     assert tokens.status_code == 200
     assert token not in tokens.text
 
     revoked = operator_client.delete(
         f"/api/v1/agent/tokens/{token_id}",
-        headers=OPERATOR_HEADERS,
+        headers=ADMIN_HEADERS,
     )
     assert revoked.status_code == 200
     after_revoke = agent_client.post(
@@ -414,7 +416,7 @@ def test_human_only_gate_blocks_agent_tokens_on_workpaper_and_control_routes() -
     operator_client = _operator_client()
     minted = operator_client.post(
         "/api/v1/agent/tokens",
-        headers=OPERATOR_HEADERS,
+        headers=ADMIN_HEADERS,
         json={"name": "human-gate-agent", "scopes": ["read"]},
     )
     assert minted.status_code == 201
@@ -435,6 +437,8 @@ def test_human_only_gate_blocks_agent_tokens_on_workpaper_and_control_routes() -
         ("GET", "/openapi.json", None),
         ("GET", "/docs", None),
         ("GET", "/redoc", None),
+        ("GET", "/favicon.ico", None),
+        ("GET", "/docs/oauth2-redirect", None),
     ):
         response = agent_client.request(method, path, headers=agent_headers, json=payload)
         assert response.status_code == 403, f"{method} {path} returned {response.status_code}"
@@ -469,7 +473,7 @@ def test_workpaper_persistence_is_human_only_with_database_configured(
         operator_client = _operator_client()
         minted = operator_client.post(
             "/api/v1/agent/tokens",
-            headers=OPERATOR_HEADERS,
+            headers=ADMIN_HEADERS,
             json={"name": "persistence-gate-agent", "scopes": ["read"]},
         )
         assert minted.status_code == 201, minted.text
@@ -505,7 +509,7 @@ def test_workpaper_persistence_is_human_only_with_database_configured(
         # A human POST writes a row and can retrieve it with the workpaper reader token.
         saved = operator_client.post(
             "/api/v1/civicbudget/narrative",
-            headers=OPERATOR_HEADERS,
+            headers=ADMIN_HEADERS,
             json=NARRATIVE_PAYLOAD,
         )
         assert saved.status_code == 200, saved.text
@@ -521,7 +525,7 @@ def test_workpaper_persistence_is_human_only_with_database_configured(
         # With public agents OFF, a human POST to the workpaper route still succeeds.
         off = operator_client.put(
             "/api/v1/agent/policy",
-            headers=OPERATOR_HEADERS,
+            headers=ADMIN_HEADERS,
             json={"public_agents_enabled": False},
         )
         assert off.status_code == 200
@@ -563,7 +567,25 @@ def test_operator_requires_human_bearer_session_in_default_mode(
     )
     assert wrong_role.status_code == 403
 
-    allowed = client.get("/api/v1/agent/policy", headers=OPERATOR_HEADERS)
+    # A workpaper_reader-only token cannot administer Agent Access.
+    reader_policy = client.get("/api/v1/agent/policy", headers=OPERATOR_HEADERS)
+    assert reader_policy.status_code == 403
+    reader_update = client.put(
+        "/api/v1/agent/policy", headers=OPERATOR_HEADERS, json={"ai_training_allowed": True}
+    )
+    assert reader_update.status_code == 403
+    reader_mint = client.post(
+        "/api/v1/agent/tokens",
+        headers=OPERATOR_HEADERS,
+        json={"name": "reader-minted", "scopes": ["read"]},
+    )
+    assert reader_mint.status_code == 403
+    assert (
+        client.get("/api/v1/agent/policy", headers=ADMIN_HEADERS).json()["ai_training_allowed"]
+        is False
+    )
+
+    allowed = client.get("/api/v1/agent/policy", headers=ADMIN_HEADERS)
     assert allowed.status_code == 200
     assert allowed.json()["public_agents_enabled"] is True
 
@@ -589,12 +611,13 @@ def test_env_policy_typo_fails_closed_and_sidecar_precedence(
     assert typo_policy.public_agents_enabled is False
 
     override = tmp_path / "override.json"
+    profile_root = tmp_path / "profile"
     monkeypatch.setenv("CIVICBUDGET_AGENT_ACCESS_PATH", str(override))
+    monkeypatch.setenv("TOWNLIGHT_PROFILE_ROOT", str(profile_root))
+    # When both are set, the explicit agent-access override wins.
     assert resolve_agent_access_path() == override
 
     monkeypatch.delenv("CIVICBUDGET_AGENT_ACCESS_PATH")
-    profile_root = tmp_path / "profile"
-    monkeypatch.setenv("TOWNLIGHT_PROFILE_ROOT", str(profile_root))
     assert resolve_agent_access_path() == profile_root / "agent-access" / "townlight-budget.json"
 
     monkeypatch.delenv("TOWNLIGHT_PROFILE_ROOT")
@@ -639,14 +662,14 @@ def test_root_path_prefix_enforces_public_policy_and_mcp() -> None:
     operator_client = _operator_client()
     minted = operator_client.post(
         "/api/v1/agent/tokens",
-        headers=OPERATOR_HEADERS,
+        headers=ADMIN_HEADERS,
         json={"name": "root-path-agent", "scopes": ["read"]},
     )
     assert minted.status_code == 201, minted.text
     token = minted.json()["bearer_token"]
     enabled = operator_client.put(
         "/api/v1/agent/policy",
-        headers=OPERATOR_HEADERS,
+        headers=ADMIN_HEADERS,
         json={"delegated_agents_enabled": True, "public_agents_enabled": False},
     )
     assert enabled.status_code == 200
@@ -671,7 +694,7 @@ def test_trusted_proxy_isolates_resident_public_rate_limit_buckets() -> None:
     operator_client = _operator_client()
     policy = operator_client.put(
         "/api/v1/agent/policy",
-        headers=OPERATOR_HEADERS,
+        headers=ADMIN_HEADERS,
         json={"rate_limit_per_minute": 1},
     )
     assert policy.status_code == 200

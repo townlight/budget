@@ -6,11 +6,12 @@ License note: versions already released keep the license they shipped with (AGPL
 
 ### Added
 
-- ForkCommons Agent-Ready Standard v1.0 wiring (`townlight_budget/agent_ready.py`): runtime discovery endpoints (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and shared per-client rate limit, scoped delegated Bearer tokens, the `POST /api/v1/agent/mcp` JSON-RPC endpoint with the `budget_health` tool, persisted bounded agent audit log, human-only gates for the persisted workpaper routes and agent administration, `install-manifest.json`, `docs/AGENT-API.md`, `docs/llms.txt`, and regression tests.
+- ForkCommons Agent-Ready Standard v1.0 wiring (`townlight_budget/agent_ready.py`): runtime discovery endpoints (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and shared per-client rate limit, scoped delegated Bearer tokens, the `POST /api/v1/agent/mcp` JSON-RPC endpoint with the `budget_health` tool, persisted bounded agent audit log, human-only gates blocking delegated agent tokens on the persisted workpaper routes, agent administration, and API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`), `install-manifest.json`, `docs/AGENT-API.md`, `docs/llms.txt`, and regression tests.
 - Suite-wide release-recovery status, audit-full packet, browser QA evidence, and regression checks that keep the published v0.1.2 label provisional.
 
 ### Changed
 
+- Agent Access operator routes (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `/api/v1/agent/audit`) require the `budget_admin` bearer role in `CIVICBUDGET_AUTH_TOKEN_ROLES`; `workpaper_reader`-only tokens receive `403`.
 - Aligned the pinned shared dependency to `townlight-core==1.3.0.dev5` (commit `4a4d64cf742eeeadfef06dc05e68e6758cc40278`) and updated README, user manual, landing page, and CI verification surfaces accordingly.
 - Replaced the unresolved `civiccore==0.4.0` package dependency with the published CivicCore v0.4.0 release wheel so fresh installs do not rely on a hidden CI preinstall step.
 - Updated release verification to prefer `python3` before `python` and removed the WindowsApps fallback from the WSL/Ubuntu release path.
