@@ -2,7 +2,7 @@ Townlight Budget
 
 Townlight Budget Windows package, package townlight-budget 0.2.0. Packaged with Windows beta 1.13.0.3; not a standalone software release. See the GitHub release.
 
-Depends on exact townlight-core==1.3.0.dev4.
+Depends on exact townlight-core==1.3.0.dev5.
 
 Windows 1.13.0.3 current release
 
@@ -34,6 +34,19 @@ Developer setup (not needed for the Windows installer)
 
     python -m pip install -e ".[dev]"
     python -m uvicorn townlight_budget.main:app --host 127.0.0.1 --port 8139
+
+Agent-Ready Standard v1.0
+
+Townlight Budget implements the ForkCommons Agent-Ready Standard v1.0 (https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md). The tagged Windows release townlight-windows-v1.13.0.3 is Level 1 (install-manifest.json); unreleased main adds Level 3 discovery and operator controls (docs/AGENT-API.md).
+
+- Discovery: GET /robots.txt, GET /llms.txt, GET /api/v1/public/openapi.json.
+- Public routes: GET /, GET /health, GET /civicbudget, and the public budget helper POST routes POST /api/v1/civicbudget/line-items, POST /api/v1/civicbudget/memo, POST /api/v1/civicbudget/resident-summary, and POST /api/v1/civicbudget/gfoa-review (the POST-only routes are excluded from the public OpenAPI schema).
+- Operator controls (human operator bearer session only; API-only on unreleased main, dedicated UI/CLI pending): /api/v1/agent/policy, /api/v1/agent/tokens, DELETE /api/v1/agent/tokens/{id}, /api/v1/agent/audit.
+- Delegated agent MCP endpoint: POST /api/v1/agent/mcp (default off; scoped Authorization: Bearer tl_agent_... tokens; tool budget_health).
+- Human-only gates: the persisted budget narrative and hearing packet workpaper routes (POST /api/v1/civicbudget/narrative, GET /api/v1/civicbudget/narrative/{narrative_id}, POST /api/v1/civicbudget/hearing-packet, GET /api/v1/civicbudget/hearing-packet/{packet_id}), Agent Access policy/token/audit controls, and API docs (/openapi.json, /docs, /redoc) are blocked for delegated agent Bearer tokens.
+- Turning public agent access off also blocks the shared public routes /, /civicbudget, and the public budget helper POST routes for human visitors until it is turned back on; /health and /robots.txt remain available, and the persisted workpaper routes keep working. Public rate limiting uses one shared per-client bucket across discovery and the public routes (default 60 requests per minute, configured by the rate-limit environment variable documented in docs/AGENT-API.md).
+
+The existing workpaper-reader Bearer contract (Authorization: Bearer <token> with a workpaper_reader or budget_admin role mapped in CIVICBUDGET_AUTH_TOKEN_ROLES; missing/invalid token returns 401, insufficient role returns 403, unconfigured auth returns 503) gates the Agent Access operator routes. These Agent Access controls are part of the unreleased standalone service API on main, not the Windows app. See docs/AGENT-API.md and install-manifest.json.
 
 Documentation
 

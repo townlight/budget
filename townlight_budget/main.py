@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from townlight_budget import __version__
+from townlight_budget.agent_ready import mount_budget_agent_ready
 from townlight_budget.gfoa_review import review_gfoa_alignment
 from townlight_budget.hearing_packet import build_hearing_packet_checklist
 from townlight_budget.line_item_analysis import analyze_line_items
@@ -274,3 +275,6 @@ def _stored_hearing_packet_response(stored: StoredHearingPacket) -> dict[str, ob
         "clerk_handoff_required": stored.clerk_handoff_required,
         "created_at": stored.created_at.isoformat(),
     }
+
+
+mount_budget_agent_ready(app)
