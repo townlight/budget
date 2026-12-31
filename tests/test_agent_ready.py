@@ -547,6 +547,7 @@ def test_operator_requires_human_bearer_session_in_default_mode(
     monkeypatch.delenv("CIVICBUDGET_AUTH_TOKEN_ROLES", raising=False)
     unconfigured = client.get("/api/v1/agent/policy")
     assert unconfigured.status_code == 503
+    assert "Agent Access administration" in unconfigured.text
 
     monkeypatch.setenv(
         "CIVICBUDGET_AUTH_TOKEN_ROLES",
@@ -580,6 +581,14 @@ def test_operator_requires_human_bearer_session_in_default_mode(
         json={"name": "reader-minted", "scopes": ["read"]},
     )
     assert reader_mint.status_code == 403
+    reader_tokens = client.get("/api/v1/agent/tokens", headers=OPERATOR_HEADERS)
+    assert reader_tokens.status_code == 403
+    reader_revoke = client.delete(
+        "/api/v1/agent/tokens/tok-001", headers=OPERATOR_HEADERS
+    )
+    assert reader_revoke.status_code == 403
+    reader_audit = client.get("/api/v1/agent/audit", headers=OPERATOR_HEADERS)
+    assert reader_audit.status_code == 403
     assert (
         client.get("/api/v1/agent/policy", headers=ADMIN_HEADERS).json()["ai_training_allowed"]
         is False
