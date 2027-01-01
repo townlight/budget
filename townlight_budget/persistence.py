@@ -8,7 +8,11 @@ import sqlalchemy as sa
 from sqlalchemy import Engine, create_engine
 
 from townlight_budget.hearing_packet import build_hearing_packet_checklist
-from townlight_budget.line_item_analysis import LineItemVariance, cents_from_amount
+from townlight_budget.line_item_analysis import (
+    _MAX_ABS_VARIANCE_AMOUNT,
+    LineItemVariance,
+    cents_from_amount,
+)
 from townlight_budget.narrative import draft_budget_narrative
 
 
@@ -175,7 +179,9 @@ def _variance_from_row(data: dict[str, object]) -> LineItemVariance:
         account=str(data["account"]),
         current_cents=cents_from_amount(data["current_amount"], field="current_amount"),
         prior_cents=cents_from_amount(data["prior_amount"], field="prior_amount"),
-        variance_cents=cents_from_amount(data["variance"], field="variance"),
+        variance_cents=cents_from_amount(
+            data["variance"], field="variance", max_amount=_MAX_ABS_VARIANCE_AMOUNT
+        ),
         percent_change=float(data["percent_change"]),
         review_note=str(data["review_note"]),
     )

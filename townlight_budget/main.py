@@ -3,16 +3,16 @@ import os
 
 from townlight_core import __version__ as CIVICCORE_VERSION
 from townlight_core.auth import AuthenticatedPrincipal, authorize_bearer_roles
-from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 from townlight_budget import __version__
 from townlight_budget.agent_ready import mount_budget_agent_ready
 from townlight_budget.gfoa_review import review_gfoa_alignment
 from townlight_budget.hearing_packet import build_hearing_packet_checklist
-from townlight_budget.line_item_analysis import analyze_line_items
+from townlight_budget.line_item_analysis import InvalidMoneyValue, analyze_line_items
 from townlight_budget.memo import draft_budget_memo
 from townlight_budget.narrative import draft_budget_narrative
 from townlight_budget.persistence import BudgetWorkpaperRepository, StoredBudgetNarrative, StoredHearingPacket
@@ -121,9 +121,28 @@ def _require_workpaper_reader(
     )
 
 
+@app.exception_handler(InvalidMoneyValue)
+async def invalid_money_exception_handler(
+    _request: Request, exc: InvalidMoneyValue
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": {
+                "message": str(exc),
+                "fix": "Send finite numeric amounts for current_amount and prior_amount.",
+            }
+        },
+    )
+
+
 @app.post("/api/v1/civicbudget/narrative")
-def narrative(request: NarrativeRequest) -> dict[str, object]:
+def narrative(
+    request: NarrativeRequest,
+    credentials: HTTPAuthorizationCredentials | None = Depends(_workpaper_bearer),
+) -> dict[str, object]:
     if _workpaper_database_url() is not None:
+        _require_workpaper_writer(credentials)
         stored = _get_workpaper_repository().create_narrative(
             department=request.department,
             priorities=request.priorities,
@@ -178,8 +197,12 @@ def memo(request: MemoRequest) -> dict[str, object]:
 
 
 @app.post("/api/v1/civicbudget/hearing-packet")
-def hearing_packet(request: HearingPacketRequest) -> dict[str, object]:
+def hearing_packet(
+    request: HearingPacketRequest,
+    credentials: HTTPAuthorizationCredentials | None = Depends(_workpaper_bearer),
+) -> dict[str, object]:
     if _workpaper_database_url() is not None:
+        _require_workpaper_writer(credentials)
         stored = _get_workpaper_repository().create_hearing_packet(
             hearing_name=request.hearing_name,
             required_items=request.required_items,
@@ -228,6 +251,18 @@ def resident_summary(request: ResidentSummaryRequest) -> dict[str, object]:
 @app.post("/api/v1/civicbudget/gfoa-review")
 def gfoa_review(request: GFOARequest) -> dict[str, object]:
     return review_gfoa_alignment(request.pursued).__dict__
+
+
+def _require_workpaper_writer(
+    credentials: HTTPAuthorizationCredentials | None,
+) -> AuthenticatedPrincipal:
+    return authorize_bearer_roles(
+        credentials,
+        service_name='Townlight Budget',
+        feature_name="persisted workpaper write",
+        token_roles_env_var="CIVICBUDGET_AUTH_TOKEN_ROLES",
+        allowed_roles={"budget_admin"},
+    )
 
 
 def _workpaper_database_url() -> str | None:
