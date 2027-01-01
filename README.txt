@@ -2,7 +2,7 @@ Townlight Budget
 
 Townlight Budget Windows package, package townlight-budget 0.2.0. Packaged with Windows beta 1.13.0.3; not a standalone software release. See the GitHub release.
 
-Depends on exact townlight-core==1.3.0.dev6.
+Depends on exact townlight-core==1.3.0.dev7.
 
 Windows 1.13.0.3 current release
 
