@@ -72,7 +72,7 @@ The packaged Windows beta 1.13.0.3 uses `townlight-core==1.3.0.dev4`. The curren
 - `POST /api/v1/civicbudget/resident-summary`
 - `POST /api/v1/civicbudget/gfoa-review`
 
-Set `CIVICBUDGET_WORKPAPER_DB_URL` to enable local SQLAlchemy-backed narrative and hearing packet workpaper records. If the variable is not set, Townlight Budget keeps deterministic stateless behavior and retrieval endpoints return actionable configuration guidance.
+Set `CIVICBUDGET_WORKPAPER_DB_URL` to enable local SQLAlchemy-backed narrative and hearing packet workpaper records; when enabled, those four workpaper routes require a bearer token mapped in `CIVICBUDGET_AUTH_TOKEN_ROLES` (`budget_admin` for writes, `workpaper_reader` or `budget_admin` for retrieval). If the variable is not set, Townlight Budget keeps deterministic stateless behavior and retrieval endpoints return actionable configuration guidance.
 
 ## Supporting Architecture
 

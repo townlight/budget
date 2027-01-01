@@ -764,13 +764,30 @@ def test_persisted_workpaper_posts_require_budget_admin_when_database_configured
         _dispose_workpaper_repository()
 
 
-def test_line_items_invalid_amount_returns_422() -> None:
+@pytest.mark.parametrize(
+    "bad_amount",
+    [
+        "x",
+        "",
+        "NaN",
+        "Infinity",
+        None,
+        True,
+        [],
+        {},
+        "1e400",
+        "1e27",
+        "9" * 40,
+        10**30,
+    ],
+)
+def test_line_items_invalid_amount_returns_422(bad_amount: object) -> None:
     client = _client("198.51.100.51")
     response = client.post(
         "/api/v1/civicbudget/line-items",
-        json={"items": [{"account": "101", "current_amount": "x", "prior_amount": 100}]},
+        json={"items": [{"account": "101", "current_amount": bad_amount, "prior_amount": 100}]},
     )
-    assert response.status_code == 422, response.text
+    assert response.status_code == 422, (bad_amount, response.text)
     detail = response.json()["detail"]
     assert detail["message"]
     assert "finite numeric amounts" in detail["fix"]
