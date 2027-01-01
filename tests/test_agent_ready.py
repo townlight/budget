@@ -777,6 +777,13 @@ def test_persisted_workpaper_posts_require_budget_admin_when_database_configured
         {},
         "1e400",
         "1e27",
+        "1e16",
+        "-1e16",
+        "1e1000000",
+        "-1e1000000",
+        "1e1000000000000",
+        "999999999999999.991",
+        "999999999999999.9900000000000001",
         "9" * 40,
         10**30,
     ],
@@ -791,6 +798,35 @@ def test_line_items_invalid_amount_returns_422(bad_amount: object) -> None:
     detail = response.json()["detail"]
     assert detail["message"]
     assert "finite numeric amounts" in detail["fix"]
+
+
+def test_persisted_narrative_max_min_variance_round_trips(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    db_path = tmp_path / "max_variance.db"
+    monkeypatch.setenv("CIVICBUDGET_WORKPAPER_DB_URL", f"sqlite:///{db_path}")
+    _dispose_workpaper_repository()
+    try:
+        client = _client("198.51.100.52")
+        payload = {
+            "department": "Public Works",
+            "priorities": ["Maintain roads"],
+            "line_items": [
+                {
+                    "account": "101",
+                    "current_amount": "999999999999999.99",
+                    "prior_amount": "-999999999999999.99",
+                }
+            ],
+        }
+        created = client.post("/api/v1/civicbudget/narrative", headers=ADMIN_HEADERS, json=payload)
+        assert created.status_code == 200, created.text
+        narrative_id = created.json()["narrative_id"]
+        fetched = client.get(
+            f"/api/v1/civicbudget/narrative/{narrative_id}", headers=OPERATOR_HEADERS
+        )
+        assert fetched.status_code == 200, fetched.text
+        assert fetched.json()["variances"][0]["variance"] == "1999999999999999.98"
+    finally:
+        _dispose_workpaper_repository()
 
 
 class _UvicornRootPath:

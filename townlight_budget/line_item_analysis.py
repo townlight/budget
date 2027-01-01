@@ -18,17 +18,22 @@ class InvalidMoneyValue(ValueError):
 
 
 _MAX_ABS_AMOUNT = Decimal("999999999999999.99")
-_MAX_ABS_INT_AMOUNT = 999_999_999_999_999
+_MAX_ABS_VARIANCE_AMOUNT = _MAX_ABS_AMOUNT * 2
 
 
-def cents_from_amount(value: object, *, field: str = "amount") -> int:
+def cents_from_amount(
+    value: object,
+    *,
+    field: str = "amount",
+    max_amount: Decimal = _MAX_ABS_AMOUNT,
+) -> int:
     """Return whole cents for a dollar amount, without any float math.
 
     Accepts an existing :class:`Money`, integer cents-free dollars as ``int``,
     a ``Decimal``, a decimal ``str``, or a JSON number that arrived as
     ``float`` (parsed via ``Decimal(str(value))`` so binary error never leaks
     into the result). ``NaN``, infinity, non-numeric values, and amounts
-    exceeding ``_MAX_ABS_AMOUNT`` are rejected.
+    exceeding ``max_amount`` are rejected.
     """
     if isinstance(value, Money):
         return value.cents
@@ -37,9 +42,9 @@ def cents_from_amount(value: object, *, field: str = "amount") -> int:
         raise InvalidMoneyValue(f"{field} must be a number or decimal string, not bool")
 
     if isinstance(value, int):
-        if abs(value) > _MAX_ABS_INT_AMOUNT:
+        if Decimal(value).copy_abs() > max_amount:
             raise InvalidMoneyValue(
-                f"{field} exceeds maximum supported amount ({_MAX_ABS_AMOUNT}): {value!r}"
+                f"{field} exceeds maximum supported amount ({max_amount}): {value!r}"
             )
         return value * 100
 
@@ -65,13 +70,14 @@ def cents_from_amount(value: object, *, field: str = "amount") -> int:
     if not decimal_value.is_finite():
         raise InvalidMoneyValue(f"{field} must be a finite amount, got {value!r}")
 
-    if abs(decimal_value) > _MAX_ABS_AMOUNT:
-        raise InvalidMoneyValue(
-            f"{field} exceeds maximum supported amount ({_MAX_ABS_AMOUNT}): {value!r}"
-        )
-
     try:
+        if decimal_value.copy_abs() > max_amount:
+            raise InvalidMoneyValue(
+                f"{field} exceeds maximum supported amount ({max_amount}): {value!r}"
+            )
         return Money.from_decimal(decimal_value).cents
+    except InvalidMoneyValue:
+        raise
     except (InvalidOperation, ArithmeticError, OverflowError, ValueError) as exc:
         raise InvalidMoneyValue(f"{field} is not a valid decimal amount: {value!r}") from exc
 
