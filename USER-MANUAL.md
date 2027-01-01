@@ -56,7 +56,7 @@ The standalone API runs as a local Python service on the city host. The Windows 
 
 ### Dependency
 
-The packaged Windows beta 1.13.0.3 uses `townlight-core==1.3.0.dev4`. The current source on `main` uses `townlight-core==1.3.0.dev6`. The standalone API serves workpapers. The Windows suite runtime supplies the adoption workflow.
+The packaged Windows beta 1.13.0.3 uses `townlight-core==1.3.0.dev4`. The current source on `main` uses `townlight-core==1.3.0.dev7`. The standalone API serves workpapers. The Windows suite runtime supplies the adoption workflow.
 
 ### API Endpoints
 
